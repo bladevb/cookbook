@@ -14,7 +14,7 @@ BASE_DIR = Path(__file__).resolve().parent
 SECRET_KEY = os.getenv('DJANGO_SECRET')
 SERVICE_BASE_URL = os.getenv('SERVICE_BASE_URL')
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 X_FRAME_OPTIONS = 'SAMEORIGIN'
 LOGIN_URL = '/login/'
 ALLOWED_HOSTS = ['*']
@@ -48,7 +48,7 @@ MIDDLEWARE = [
 # Expiration set to 24 hrs
 SESSION_COOKIE_AGE = 60 * 60 * 24
 
-ROOT_URLCONF = 'backend.urls'
+ROOT_URLCONF = 'cookbook.backend.urls'
 
 TEMPLATES = [
     {
