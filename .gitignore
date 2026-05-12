@@ -1,0 +1,27 @@
+# Logs
+logs
+*.log
+*.local
+
+# Editor directories and files
+.idea
+.DS_Store
+
+
+# created by virtualenv automatically
+.venv/*
+.idea/*
+.env
+media/*
+cookbook/sql/db.sqlite3
+cookbook/authentication/migrations/*
+cookbook/recipe/migrations/*
+__pycache__
+cookbook/static/*
+cookbook/media/*
+fullchain.pem
+privkey.pem
+.tox
+db.sqlite3
+cookbook/recipes/migrations/
+cookbook/static/

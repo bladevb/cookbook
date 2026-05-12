@@ -1,0 +1,6 @@
+.env
+.venv
+.github
+cookbook/static
+cookbook/backend/sql/db.sqlite3
+cookbook/recipes/migrations/*

@@ -1,0 +1,309 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}Settings - Cookbook{% endblock %}
+
+{% block header %}Settings{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto space-y-8">
+
+        <!-- Translate Language Settings -->
+        <div class="bg-white shadow-sm rounded-lg">
+            <div class="px-6 py-5 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">Change Translation Language</h3>
+            </div>
+            <form method="POST" action="{% url 'settings:change_translation_language' %}" class="p-6 space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Select language</label>
+                    <div>
+                        <select id="options" name="language_choice"
+                                class="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-mint-500 focus:border-mint-500 sm:text-sm">
+                            {% if selected_language %}
+                            <option selected value="{{ selected_language }}">{{ selected_language }}</option>
+                            {% endif %}
+                            {% for option in languages %}
+                            <option value="{{ option }}">{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-4">
+                    <button type="submit"
+                            class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-mint-600 hover:bg-mint-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-mint-500">
+                        Save Language
+                    </button>
+                </div>
+            </form>
+        </div>
+        <!-- Toggle Settings -->
+        <!-- Toggle Settings -->
+        <div class="bg-white shadow-sm rounded-lg">
+            <div class="px-6 py-5 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">Additional Options</h3>
+            </div>
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Emoji Toggle Box -->
+                <div class="p-4 border rounded-lg bg-white shadow">
+                    <p class="text-sl font-semibold text-gray-900 mb-1">Emoji</p>
+                    <p class="text-sm text-gray-500 mb-3">Enable emoji in ingredients on scraped recipes.</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium" id="emoji-status">{% if user_settings.emoji_recipes %} Enabled {% else %} Disabled {% endif %}</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer" onchange="toggleStatusEmoji(this, 'emoji-status')" {% if user_settings.emoji_recipes %} checked {% endif %}>
+                            <div class="w-14 h-7 bg-gray-300 rounded-full peer peer-checked:bg-green-500 transition-colors duration-300"></div>
+                            <span class="absolute left-1 top-1 w-5 h-5 bg-white rounded-full transition-transform duration-300 peer-checked:translate-x-7"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- PDF Toggle Box -->
+                <div class="p-4 border rounded-lg bg-white shadow">
+                    <p class="text-sl font-semibold text-gray-900 mb-1">PDF</p>
+                    <p class="text-sm text-gray-500 mb-3">Enable compact PDF mode for recipe exports.</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium" id="pdf-status"> {% if user_settings.compact_pdf %} Enabled {% else %} Disabled {% endif %}</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer" onchange="toggleStatusPdf(this, 'pdf-status')" {% if user_settings.compact_pdf %} checked {% endif %}>
+                            <div class="w-14 h-7 bg-gray-300 rounded-full peer peer-checked:bg-green-500 transition-colors duration-300"></div>
+                            <span class="absolute left-1 top-1 w-5 h-5 bg-white rounded-full transition-transform duration-300 peer-checked:translate-x-7"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Manage Backups -->
+        <div class="bg-white shadow-sm rounded-lg">
+            <div class="px-6 py-5 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">Manage Backups</h3>
+            </div>
+            <div class="p-6 space-y-6">
+
+                <!-- Create + Import + Download Buttons -->
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <!-- Create / Creating Backup -->
+                    <div class="flex gap-4 w-full sm:w-auto">
+                        <a id="create-backup-btn"
+                           href="{% url 'settings:create_backup' %}"
+                           class="w-full sm:w-auto inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-mint-600 hover:bg-mint-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-mint-500"
+                           onclick="toggleBackupButton()">
+                            Create Backup
+                        </a>
+                        <button id="creating-backup-btn"
+                                disabled
+                                class="w-full sm:w-auto hidden inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-mint-600 hover:bg-mint-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-mint-500">
+                            <svg aria-hidden="true" role="status" class="inline mr-3 w-5 h-5 text-white animate-spin"
+                                 viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591..." fill="#E5E7EB"></path>
+                                <path d="M93.9676 39.0409C96.393 38.4038..." fill="currentColor"></path>
+                            </svg>
+                            Creating Backup...
+                        </button>
+                    </div>
+
+                    <!-- Import + Download Buttons -->
+                    <!-- Import + Download Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                        <!-- Import Backup Form -->
+                        <form method="POST" action="{% url 'settings:import_backup' %}" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <label
+                                    class="w-full sm:w-auto inline-flex justify-center items-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-100 cursor-pointer">
+                                <input type="file" name="backup_file" class="hidden" onchange="this.form.submit()">
+                                Import Backup
+                            </label>
+                        </form>
+
+                        <!-- Download Backup Button -->
+                        <a href="javascript:void(0)"
+                           id="downloadBackupButton"
+                           onclick="downloadBackup()"
+                           class="w-full sm:w-auto inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-mint-600 hover:bg-mint-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-mint-500">
+                            Download Backup
+                        </a>
+                    </div>
+
+                </div>
+
+                <!-- Backup Selector Dropdown -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Available Backups</label>
+                    <select name="selected_backup"
+                            id="selected_backup"
+                            class="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-mint-500 focus:border-mint-500 sm:text-sm">
+                        {% for backup in backups %}
+                        <option value="{{ backup.pk }}">{{ backup.file }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Delete + Apply Buttons -->
+                <div class="flex flex-col sm:flex-row justify-between gap-4 pt-2">
+                    <button onclick="document.getElementById('delete-modal').classList.remove('hidden')"
+                            class="w-full sm:w-auto inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                        Delete Backup
+                    </button>
+                    <button onclick="document.getElementById('apply-modal').classList.remove('hidden')"
+                            class="w-full sm:w-auto inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-mint-600 hover:bg-mint-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-mint-500">
+                        Apply Backup
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<div id="delete-modal" class="hidden fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-lg max-w-sm mx-auto">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Confirm Backup Deletion</h3>
+        <p class="text-sm text-gray-500 mb-4">Are you sure you want to delete this backup file? This action cannot be
+            undone.</p>
+        <a href="javascript:void(0)" id="deleteBackupButton"
+           class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+            Delete Backup
+        </a>
+        <button type="button" onclick="document.getElementById('delete-modal').classList.add('hidden')"
+                class="inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+            Cancel
+        </button>
+    </div>
+</div>
+
+<div id="apply-modal" class="hidden fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-lg max-w-sm mx-auto">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Confirm Apply Backup</h3>
+        <p class="text-sm text-gray-500 mb-4">Are you sure you want to apply this backup file? This action cannot be
+            undone and all data before the backup will be deleted.</p>
+        <a href="javascript:void(0)" id="applyBackupButton"
+           class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-mint-600 hover:bg-mint-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-mint-500">
+            Apply Backup
+        </a>
+        <button type="button" onclick="document.getElementById('apply-modal').classList.add('hidden')"
+                class="inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-mint-500">
+            Cancel
+        </button>
+    </div>
+</div>
+
+
+{% if messages %}
+<div class="fixed bottom-4 right-4">
+    {% for message in messages %}
+    <div class="bg-white shadow-lg rounded-lg px-4 py-3 {% if message.tags %}{{ message.tags }}{% endif %} mb-2">
+        <p class="text-sm">{{ message }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+<script>
+    function toggleBackupButton() {
+        // Hide the Create Backup button
+        document.getElementById('create-backup-btn').style.display = 'none';
+
+        // Show the "Creating Backup..." button
+        document.getElementById('creating-backup-btn').style.display = 'inline-flex';
+    }
+</script>
+<script>
+    // Handle the Delete button's link dynamically
+    document.getElementById('deleteBackupButton').addEventListener('click', function() {
+        var selectedBackupPk = document.getElementById('selected_backup').value;
+        if (selectedBackupPk) {
+            var deleteUrl = "{% url 'settings:delete_backup' '10000000000000' %}".replace('10000000000000', selectedBackupPk);
+            window.location.href = deleteUrl;
+        } else {
+            alert("Please select a backup first.");
+        }
+    });
+</script>
+<script>
+    // Handle the Apply button's link dynamically
+    document.getElementById('applyBackupButton').addEventListener('click', function() {
+        var selectedBackupPk = document.getElementById('selected_backup').value;
+        if (selectedBackupPk) {
+            var deleteUrl = "{% url 'settings:apply_backup' '10000000000000' %}".replace('10000000000000', selectedBackupPk);
+            window.location.href = deleteUrl;
+        } else {
+            alert("Please select a backup first.");
+        }
+    });
+</script>
+<script>
+    function downloadBackup() {
+        const selectedBackupPk = document.getElementById('selected_backup').value;
+
+        if (!selectedBackupPk) {
+            alert("Please select a backup first.");
+            return;
+        }
+
+        const downloadUrl = "{% url 'settings:export_backup' '10000000000' %}".replace('10000000000', selectedBackupPk);
+
+        const downloadAnchor = document.getElementById('downloadBackupButton');
+        downloadAnchor.href = downloadUrl
+    }
+</script>
+<script>
+    async function toggleStatusPdf(checkbox, statusId) {
+        const label = document.getElementById(statusId);
+        const enabled = checkbox.checked;
+
+        label.textContent = enabled ? 'Enabled' : 'Disabled';
+
+         const response = await fetch(`{% url 'settings:compact_pdf' %}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken'),
+                },
+            body: JSON.stringify({ enabled: enabled })
+            });
+
+        if (!response.ok) {
+                throw new Error('Failed to update favorite status.');
+            }
+    }
+
+    async function toggleStatusEmoji(checkbox, statusId) {
+        const label = document.getElementById(statusId);
+        const enabled = checkbox.checked;
+
+        label.textContent = enabled ? 'Enabled' : 'Disabled';
+
+         const response = await fetch(`{% url 'settings:emoji_recipes' %}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken'),
+                },
+            body: JSON.stringify({ enabled: enabled })
+            });
+
+        if (!response.ok) {
+                throw new Error('Failed to update favorite status.');
+            }
+    }
+
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+
+{% endblock %}

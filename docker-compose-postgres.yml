@@ -1,0 +1,65 @@
+services:
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    image: nginx:cookbook
+    container_name: nginx
+    ports:
+      - "80:80"
+    env_file:
+      - .env
+    command: /bin/sh -c "nginx -g 'daemon off;'"
+    volumes:
+      - uwsgi_data:/tmp/uwsgi/
+      - web_static:/recipe_api/static/:ro
+      - web_media:/recipe_api/media/
+      - web_static_fe:/cookbook/static/:ro
+    depends_on:
+      - web
+      - be
+
+
+  be:
+    image: local-dev/recipe_api:latest # change with local-dev/recipe_api:arm64 for RaspberryPI
+    container_name: recipe_api
+    hostname: recipe_api-host
+    env_file:
+      - .env
+    restart: always
+    network_mode: "host"
+    command: >
+      sh -c "chmod +x /scripts/migration.sh && /scripts/migration.sh ${SEED_DEFAULT_DATA} & uwsgi --ini uwsgi.ini --chown-socket=www-data:www-data"
+    volumes:
+      - ./scripts:/scripts
+      - uwsgi_data:/tmp/uwsgi/
+      - web_media:/recipe_api/media/
+      - web_static:/recipe_api/static/
+
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: recipes
+    image: cookbook:latest
+    env_file:
+      - .env
+    restart: always
+    network_mode: "host"
+    command: >
+      sh -c "uwsgi --ini uwsgi.ini --chown-socket=www-data:www-data"
+    volumes:
+      - data:/cookbook/sql/
+      - uwsgi_data:/tmp/uwsgi/
+      - web_static_fe:/cookbook/static/
+    depends_on:
+      - be
+
+
+volumes:
+  data:
+  uwsgi_data:
+  web_static:
+  web_media:
+  web_static_fe:
